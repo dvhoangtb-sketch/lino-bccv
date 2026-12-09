@@ -63,7 +63,7 @@ function removeOld_(sh, dateCol, staffCol, dateStr, staff, tz) {
   let removed = 0;
   for (let i = rows.length - 1; i >= 0; i--) {
     const dv = rows[i][dateCol - 1];
-    const ds = dv instanceof Date ? Utilities.formatDate(dv, tz, 'yyyy-MM-dd') : String(dv);
+    const ds = (dv && typeof dv.getTime === 'function') ? Utilities.formatDate(dv, tz, 'yyyy-MM-dd') : String(dv).trim();
     if (ds === dateStr && String(rows[i][staffCol - 1]).trim().toLowerCase() === key) {
       sh.deleteRow(i + 2);
       removed++;
