@@ -1,0 +1,62 @@
+{
+  "name": "lino-bccv",
+  "productName": "BCCV Lino",
+  "version": "1.0.0",
+  "description": "Báo cáo công việc hằng ngày cho nhân viên Lino Edu, gửi thẳng lên Google Sheet tổng hợp",
+  "main": "app/main.js",
+  "author": "Lino Edu",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^45.6.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "vn.lino.bccv",
+    "productName": "BCCV Lino",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Báo cáo Lino",
+      "artifactName": "BCCV-Lino-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "dvhoangtb-sketch",
+        "repo": "lino-bccv"
+      }
+    ]
+  },
+  "allowScripts": {
+    "electron@45.6.2": true
+  }
+}

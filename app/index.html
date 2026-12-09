@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo công việc – Lino</title>
+<meta name="claude:search" content="Mẫu báo cáo công việc hằng ngày (BCCV) cho nhân viên trung tâm: tick các đầu mục có sẵn như số video, bài đăng mạng xã hội, tương tác khách hàng cũ, nhắc tái phí, rồi chỉ điền số và tên. Bên phải hiện ngay bản báo cáo đúng định dạng để bấm Sao chép và dán vào Zalo. Giao diện trắng đen với khung xem trước màu xanh bạc hà, giống một phiếu báo cáo điền sẵn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+/* VOICE: công cụ văn phòng gọn, rõ, không trang trí
+   IDEA: phiếu báo cáo điền sẵn — tick mục, điền số, tin nhắn tự viết ra
+   PICTURE: khung tin nhắn xem trước màu bạc hà, cập nhật theo từng phím gõ
+   COLOUR and TYPE: trắng đen + một mảng bạc hà; Space Grotesk 700 + Inter
+   LAYOUT: cột form bên trái, cột xem trước dính bên phải; dưới 900px xếp chồng, nút Sao chép dính đáy */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f1f1f1);--mute:light-dark(#5d5d5d,#a3a3a3);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f5f5f5,#161616);--mint:light-dark(#b8f5d0,#0f1d15);--mink:light-dark(#082a17,#b8f5d0);--acc:light-dark(#111,#b8f5d0);--acci:light-dark(#fff,#0b0b0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05}
+h2{font-size:20px;line-height:1.2}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:100vh}
+.form{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.side{background:var(--mint);color:var(--mink);padding:clamp(24px,4vw,48px) max(3vw,16px)}
+.stick{position:sticky;top:24px}
+.lede{color:var(--mute);margin:10px 0 22px;max-width:60ch}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:8px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:88px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #2bbf6a;outline-offset:1px}
+input.n{width:84px;text-align:right}
+.sec{border-top:1px solid var(--line);padding:18px 0}
+.sec>header{display:flex;align-items:center;gap:12px}
+.sec>header h2{flex:1}
+.sec.off .body{display:none}
+.sec.off h2{color:var(--mute)}
+.body{margin-top:14px;display:grid;gap:12px}
+.sw{appearance:none;width:46px;height:28px;min-height:28px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;border:0;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw:checked{background:var(--acc)}.sw:checked::after{left:21px;background:var(--acci)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.sent{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--soft);border-radius:10px;padding:12px;display:grid;gap:10px;position:relative}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;min-height:36px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--acci);border-color:var(--acc)}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.sm{min-height:36px;font-size:14px;padding:4px 12px;font-weight:500;border-color:var(--line)}
+.x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;border-radius:8px}
+.x:hover{background:var(--line)}
+.card .g2{padding-right:30px}
+.goi{display:none}.card[data-st=da] .goi{display:flex}
+.note{font-size:13px;color:var(--mute);margin:0}
+.msg{background:var(--bg);color:var(--ink);border-radius:14px 14px 14px 4px;padding:16px 18px;white-space:pre-wrap;font:15px/1.6 Inter,system-ui,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.08);margin:14px 0 16px;min-height:120px;overflow-wrap:anywhere}
+.copy{width:100%;min-height:52px;font-size:17px;background:var(--mink);color:var(--mint);border:0}
+.ok{font-size:14px;min-height:22px;margin:8px 0 0}
+.sidebtn{color:var(--mink);border-color:var(--mink);background:transparent}
+.sidenote{color:var(--mink);opacity:.8;margin-top:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:16px;z-index:9}
+.dlg.on{display:grid}
+.dlg>div{background:var(--bg);color:var(--ink);border-radius:12px;padding:20px;max-width:380px;display:grid;gap:14px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.stick{position:static}.side{padding-bottom:96px}
+ .copy.float{position:fixed;left:12px;right:12px;bottom:12px;width:auto;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.25)}}
+@media(prefers-reduced-motion:reduce){.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main class="form">
+  <h1>Báo cáo công việc hằng ngày</h1>
+  <p class="lede">Bật mục nào có việc, điền số và tên. Bản báo cáo bên cạnh tự viết theo đúng mẫu BCCV, bấm Sao chép rồi dán vào nhóm. Máy tự lưu, mai mở lại vẫn còn danh sách học viên.</p>
+  <div class="top">
+    <label class="f">Ngày báo cáo<input type="date" id="date"></label>
+    <label class="f" style="flex:1;min-width:180px">Tên nhân viên (cần để gửi lên Sheet)<input id="who" placeholder="VD: Linh"></label>
+  </div>
+  <p class="note" id="newday"></p>
+  <div id="secs"></div>
+  <div class="tools">
+    <button class="btn sm" id="clear">Xoá trắng báo cáo</button>
+  </div>
+</main>
+<aside class="side">
+  <div class="stick">
+    <h2>Bản báo cáo</h2>
+    <div class="msg" id="out"></div>
+    <button class="btn copy float" id="send">Gửi báo cáo + sao chép</button>
+    <p class="ok" id="ok" role="status"></p>
+    <div class="row" style="margin-top:6px"><button class="btn sm sidebtn" id="copy">Chỉ sao chép</button><button class="btn sm sidebtn" id="opt">Cài đặt kết nối</button></div>
+    <p class="note sidenote" id="queue"></p>
+  </div>
+</aside>
+</div>
+<div class="dlg" id="dlg"><div><strong>Xoá trắng toàn bộ?</strong><span>Mọi mục sẽ về trống, kể cả danh sách học viên nhắc tái phí. Tên học viên đã gõ vẫn được nhớ để gợi ý.</span><div class="row"><button class="btn" id="yes">Xoá</button><button class="btn sm" id="no">Huỷ</button></div></div></div>
+<div class="dlg" id="set"><div style="max-width:460px"><strong>Cài đặt kết nối Google Sheet</strong>
+  <span>Dán link kết nối quản lý gửi cho bạn (dạng https://script.google.com/macros/s/…/exec). Chỉ cần làm một lần trên mỗi máy.</span>
+  <input id="url" placeholder="https://script.google.com/macros/s/.../exec" spellcheck="false">
+  <p class="note" id="urlmsg" role="status"></p>
+  <div class="row"><button class="btn" id="save">Lưu</button><button class="btn sm" id="test">Kiểm tra kết nối</button><button class="btn sm" id="close">Đóng</button></div></div></div>
+<datalist id="names"></datalist>
+<datalist id="plats"><option>Facebook</option><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Zalo</option></datalist>
+
+<script>
+{
+const KEY='bccv-v1', RKEY='bccv-roster';
+const PLATS=['Facebook','TikTok','YouTube','Instagram','Zalo OA'];
+const SLOTS=['7h sáng','12h trưa','17h chiều','20h tối'];
+const ACTS=['Nhắc tái phí','Hỏi thăm tình hình học tập','Hỏi lịch thi','Gửi video/ảnh của bé','Báo lịch nghỉ/học bù','Tư vấn khoá mới'];
+const RES=['','không trả lời','chưa nắm được','đã phản hồi','hẹn trả lời sau','đồng ý tái phí','chưa đồng ý'];
+const RELS=['bố','mẹ','ông','bà','anh','chị','cô','chú'];
+const SALUTE=['Anh','Chị','Cô','Chú','Bác','Ông','Bà'];
+const ST={sap:'Nhắc tái phí sắp tới',bs:'Nhắc tái phí (buổi sau)',l1:'Nhắc tái phí (lần 1)',l2:'Nhắc tái phí (lần 2)',het:'Hết khoá, chờ tái phí',da:'Đã tái phí'};
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dm=s=>{if(!s)return'';const [y,m,d]=s.split('-');return d+'/'+m};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blankPost=()=>({n:'',p:'Facebook',t:'bài'});
+const blankKH=()=>({sal:'Anh',who:'',rel:'bố',kid:'',acts:[],res:'',note:''});
+const blankHV=()=>({name:'',yr:'',b:'',tot:'24',st:'sap',goi:'3 tháng',note:''});
+const fresh=()=>({date:today(),who:'',on:{video:true,mxh:true,kh:false,hv:true,khac:false},
+  video:{test:'',chua:'',xong:''},posts:[blankPost()],
+  sched:{on:false,n:'2',p:'TikTok',slots:['12h trưa','20h tối'],until:''},
+  kh:[blankKH()],hv:[blankHV()],khac:''});
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v||d}catch(e){return d}};
+let S=Object.assign(fresh(),load(KEY,{}));
+let R=load(RKEY,{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(RKEY,JSON.stringify(R))}catch(e){}};
+
+// Sang ngày mới: giữ học viên + lịch đăng, xoá số liệu của hôm trước
+if(S.date!==today()&&localStorage.getItem(KEY)){
+  const old=S.date;S.date=today();S.video={test:'',chua:'',xong:''};
+  S.posts=S.posts.map(p=>({...p,n:''}));S.kh=[blankKH()];S.khac='';
+  S.hv=S.hv.filter(h=>h.st!=='da');if(!S.hv.length)S.hv=[blankHV()];
+  if(S.sched.until&&S.sched.until<today())S.sched.on=false;
+  document.getElementById('newday').textContent='Đã sang ngày mới (báo cáo trước là '+dm(old)+'): giữ danh sách học viên và lịch đăng, xoá số video, bài đăng, tương tác và các bé đã tái phí của hôm trước. Nhớ cập nhật số buổi.';
+}
+
+const sw=(k,t)=>`<header><h2>${t}</h2><input type="checkbox" class="sw" data-on="${k}" aria-label="Bật mục ${t}" ${S.on[k]?'checked':''}></header>`;
+const num=(path,val,lab)=>`<input class="n" inputmode="numeric" data-k="${path}" value="${esc(val)}" aria-label="${lab}">`;
+const opts=(arr,v)=>arr.map(o=>`<option ${o===v?'selected':''} value="${esc(o)}">${esc(o||'— chọn —')}</option>`).join('');
+const field=(list,i,f,v,lab,extra='')=>`<label class="f">${lab}<input data-l="${list}" data-i="${i}" data-f="${f}" value="${esc(v)}" ${extra}></label>`;
+const sel=(list,i,f,arr,v,lab)=>`<label class="f">${lab}<select data-l="${list}" data-i="${i}" data-f="${f}">${opts(arr,v)}</select></label>`;
+
+function render(){
+  document.getElementById('date').value=S.date;document.getElementById('who').value=S.who;
+  const v=S.video,sc=S.sched;
+  document.getElementById('secs').innerHTML=[
+  `<section class="sec ${S.on.video?'':'off'}">${sw('video','Số video')}<div class="body">
+    <div class="sent">Tải ${num('video.test',v.test,'Số video test')} vid test, ${num('video.chua',v.chua,'Số video chưa edit')} vid chưa edit, ${num('video.xong',v.xong,'Số video đã edit')} vid đã edit</div>
+    <p class="note">Ô để trống sẽ không hiện trong báo cáo.</p></div></section>`,
+  `<section class="sec ${S.on.mxh?'':'off'}">${sw('mxh','Bài đăng MXH')}<div class="body">
+    ${S.posts.map((p,i)=>`<div class="sent">${num('',p.n,'Số bài').replace('data-k=""',`data-l="posts" data-i="${i}" data-f="n"`)}
+      <select data-l="posts" data-i="${i}" data-f="t" style="width:auto">${opts(['bài','video','reels','story'],p.t)}</select> trên
+      <select data-l="posts" data-i="${i}" data-f="p" style="width:auto">${opts(PLATS,p.p)}</select>
+      ${S.posts.length>1?`<button class="btn sm" data-del="posts" data-i="${i}" aria-label="Xoá dòng">Xoá</button>`:''}</div>`).join('')}
+    <div><button class="btn sm" data-add="posts">+ Thêm nền tảng</button></div>
+    <div class="card"><label class="sent"><input type="checkbox" class="sw" data-k="sched.on" ${sc.on?'checked':''}> Có đặt lịch đăng</label>
+     ${sc.on?`<div class="sent">Đặt lịch ${num('sched.n',sc.n,'Số bài mỗi ngày')} bài/ngày trên
+      <select data-k="sched.p" style="width:auto">${opts(PLATS,sc.p)}</select></div>
+      <div><div class="note" style="margin-bottom:6px">Khung giờ</div><div class="chips">${SLOTS.map(s=>`<button class="chip" data-slot="${s}" aria-pressed="${sc.slots.includes(s)}">${s}</button>`).join('')}</div></div>
+      <label class="f" style="max-width:220px">Đến hết ngày<input type="date" data-k="sched.until" value="${esc(sc.until)}"></label>`:''}</div>
+  </div></section>`,
+  `<section class="sec ${S.on.kh?'':'off'}">${sw('kh','Tương tác khách hàng cũ')}<div class="body">
+    ${S.kh.map((k,i)=>`<div class="card"><button class="x" data-del="kh" data-i="${i}" aria-label="Xoá">×</button>
+      <div class="g2">${sel('kh',i,'sal',SALUTE,k.sal,'Xưng hô')}${field('kh',i,'who',k.who,'Tên phụ huynh','placeholder="Tân"')}
+      ${sel('kh',i,'rel',RELS,k.rel,'Là … của bé')}${field('kh',i,'kid',k.kid,'Tên bé','placeholder="Hiếu, Thảo" list="names"')}</div>
+      <div><div class="note" style="margin-bottom:6px">Nội dung đã trao đổi</div><div class="chips">${ACTS.map(a=>`<button class="chip" data-act="${a}" data-i="${i}" aria-pressed="${k.acts.includes(a)}">${a}</button>`).join('')}</div></div>
+      <div class="g2">${sel('kh',i,'res',RES,k.res,'Kết quả')}${field('kh',i,'note',k.note,'Ghi chú thêm','placeholder="VD: hẹn tối gọi lại"')}</div></div>`).join('')}
+    <div><button class="btn sm" data-add="kh">+ Thêm phụ huynh</button></div></div></section>`,
+  `<section class="sec ${S.on.hv?'':'off'}">${sw('hv','Nhắc tái phí / Đã tái phí')}<div class="body">
+    <p class="note">Mỗi bé một dòng, chọn trạng thái. Báo cáo tự gom theo nhóm. Tên đã gõ một lần sẽ được gợi ý và tự điền năm sinh.</p>
+    ${S.hv.map((h,i)=>`<div class="card" data-st="${h.st}"><button class="x" data-del="hv" data-i="${i}" aria-label="Xoá">×</button>
+      <div class="g2">${field('hv',i,'name',h.name,'Tên bé','placeholder="Khoa" list="names"')}${field('hv',i,'yr',h.yr,'Năm sinh / lớp','placeholder="2017 hoặc Kindy"')}
+      ${sel('hv',i,'st',Object.keys(ST),h.st,'Trạng thái').replace(/>(sap|bs|l1|l2|het|da)</g,(m,c)=>'>'+ST[c]+'<')}</div>
+      <div class="sent">Đã học ${num('',h.b,'Buổi đã học').replace('data-k=""',`data-l="hv" data-i="${i}" data-f="b"`)} / ${num('',h.tot,'Tổng buổi').replace('data-k=""',`data-l="hv" data-i="${i}" data-f="tot"`)} buổi
+        <label class="goi sent">· gói <input data-l="hv" data-i="${i}" data-f="goi" value="${esc(h.goi)}" style="width:120px" aria-label="Gói tái phí"></label></div>
+      ${field('hv',i,'note',h.note,'Ghi chú','placeholder="VD: bố chưa trả lời, đợi Hiếu hết khoá"')}</div>`).join('')}
+    <div><button class="btn sm" data-add="hv">+ Thêm học viên</button></div></div></section>`,
+  `<section class="sec ${S.on.khac?'':'off'}">${sw('khac','Việc khác')}<div class="body">
+    <textarea data-k="khac" placeholder="Mỗi dòng một việc">${esc(S.khac)}</textarea></div></section>`
+  ].join('');
+  document.getElementById('names').innerHTML=Object.keys(R).map(n=>`<option value="${esc(n)}">`).join('');
+  out();
+}
+
+const list=(arr)=>arr.length===1?' '+arr[0]:'\n'+arr.map(x=>'- '+x).join('\n');
+function build(){
+  const L=['BCCV ngày '+dm(S.date)+(S.who.trim()?' – '+S.who.trim():'')];
+  if(S.on.video){const v=S.video,p=[];
+    if(v.test)p.push('Tải '+v.test+' vid test');if(v.chua)p.push(v.chua+' vid chưa edit');if(v.xong)p.push(v.xong+' vid đã edit');
+    if(p.length)L.push('• Số video: '+p.join(', '));}
+  if(S.on.mxh){const p=S.posts.filter(x=>x.n).map(x=>x.n+' '+x.t+' '+x.p);const sc=S.sched;
+    if(sc.on&&sc.n)p.push('đã đặt lịch '+sc.n+' bài/ngày'+(sc.slots.length?' ('+SLOTS.filter(s=>sc.slots.includes(s)).join(', ')+')':'')+' trên '+sc.p+(sc.until?' đến ngày '+dm(sc.until):''));
+    if(p.length)L.push('• Bài đăng MXH: '+p.join(', '));}
+  if(S.on.kh){const k=S.kh.filter(x=>x.who.trim()).map(x=>{let s=x.sal+' '+x.who.trim()+(x.kid.trim()?' ('+x.rel+' bé '+x.kid.trim()+')':'');
+      if(x.acts.length)s+=': '+x.acts.map((a,j)=>j?a.toLowerCase():a).join(', ');if(x.res)s+=' → '+x.res;if(x.note.trim())s+='. '+x.note.trim();return s});
+    if(k.length)L.push('• Tương tác khách hàng cũ:'+list(k));}
+  if(S.on.hv){for(const st of Object.keys(ST)){const h=S.hv.filter(x=>x.st===st&&x.name.trim()).map(x=>x.name.trim()+(x.yr.trim()?' ('+x.yr.trim()+')':'')+(x.b?' '+x.b+'/'+(x.tot||24)+'b':'')+(st==='da'&&x.goi.trim()?' – gói '+x.goi.trim():'')+(x.note.trim()?' – '+x.note.trim():''));
+    if(h.length)L.push('• '+ST[st]+':'+list(h));}}
+  if(S.on.khac){const k=S.khac.split('\n').map(s=>s.trim()).filter(Boolean);if(k.length)L.push('• Việc khác:'+list(k));}
+  return L.join('\n');
+}
+function out(){const t=build();const o=document.getElementById('out');o.textContent=t.includes('\n')?t:t+'\n\n(Chưa có mục nào được điền.)';save()}
+
+const setPath=(p,val)=>{const [a,b]=p.split('.');if(b)S[a][b]=val;else S[a]=val};
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='date'){S.date=t.value||today();return out()}
+  if(t.id==='who'){S.who=t.value;return out()}
+  if(t.dataset.on){S.on[t.dataset.on]=t.checked;return render()}
+  if(t.dataset.k){if(t.type==='checkbox'){setPath(t.dataset.k,t.checked);return render()}setPath(t.dataset.k,t.value);return out()}
+  if(t.dataset.l){const r=S[t.dataset.l][+t.dataset.i];r[t.dataset.f]=t.value;
+    if(t.dataset.f==='st'){t.closest('.card').dataset.st=t.value}
+    if(t.dataset.l==='hv'&&r.name.trim()){const n=r.name.trim();R[n]={yr:r.yr||R[n]?.yr||'',tot:r.tot||'24'}}
+    out()}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.l==='hv'&&t.dataset.f==='name'){const r=S.hv[+t.dataset.i],m=R[r.name.trim()];if(m&&!r.yr){r.yr=m.yr;r.tot=m.tot||r.tot;render()}}
+});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.add){S[d.add].push({posts:blankPost,kh:blankKH,hv:blankHV}[d.add]());render();
+    const c=document.querySelectorAll(`[data-l="${d.add}"][data-i="${S[d.add].length-1}"]`)[0];if(c)c.focus();return}
+  if(d.del){S[d.del].splice(+d.i,1);if(!S[d.del].length)S[d.del].push({posts:blankPost,kh:blankKH,hv:blankHV}[d.del]());return render()}
+  if(d.slot){const a=S.sched.slots,j=a.indexOf(d.slot);j<0?a.push(d.slot):a.splice(j,1);t.setAttribute('aria-pressed',j<0);return out()}
+  if(d.act){const a=S.kh[+d.i].acts,j=a.indexOf(d.act);j<0?a.push(d.act):a.splice(j,1);a.sort((x,y)=>ACTS.indexOf(x)-ACTS.indexOf(y));t.setAttribute('aria-pressed',j<0);return out()}
+});
+const ok=document.getElementById('ok');
+const APP=window.bccv||null; // có khi chạy trong ứng dụng máy tính
+async function copyText(t){
+  try{if(APP){await APP.copy(t)}else{await navigator.clipboard.writeText(t)}return true}
+  catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('out'));const s=getSelection();s.removeAllRanges();s.addRange(r);return false}
+}
+const COPY_FAIL='Máy không cho tự sao chép: đoạn báo cáo đã được bôi đen, nhấn Ctrl+C.';
+document.getElementById('copy').addEventListener('click',async()=>{
+  ok.textContent=await copyText(build())?'Đã sao chép. Dán vào nhóm Zalo là xong.':COPY_FAIL});
+
+// ----- Gửi lên Google Sheet -----
+const UKEY='bccv-url', QKEY='bccv-queue';
+const getUrl=()=>{try{return localStorage.getItem(UKEY)||''}catch(e){return''}};
+const URL_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+const nz=x=>String(x??'').trim();
+function payload(){
+  const posts={};if(S.on.mxh)for(const p of S.posts)if(p.n)posts[p.p]=(+posts[p.p]||0)+(+p.n||0);
+  const sc=S.sched;
+  return{v:1,staff:nz(S.who),date:S.date,text:build(),
+    video:S.on.video?S.video:{},posts,
+    sched:S.on.mxh&&sc.on&&sc.n?{n:sc.n,p:sc.p,until:sc.until}:null,
+    hv:S.on.hv?S.hv.filter(h=>nz(h.name)).map(h=>({name:nz(h.name),yr:nz(h.yr),b:h.b,tot:h.tot,st:ST[h.st],goi:h.st==='da'?nz(h.goi):'',note:nz(h.note)})):[],
+    kh:S.on.kh?S.kh.filter(k=>nz(k.who)).map(k=>({who:k.sal+' '+nz(k.who),rel:k.rel,kid:nz(k.kid),acts:k.acts,res:k.res,note:nz(k.note)})):[]};
+}
+async function post(url,body){
+  if(APP)return APP.post(url,body);
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});return r.json();
+}
+const loadQ=()=>load(QKEY,[]);
+const saveQ=q=>{try{localStorage.setItem(QKEY,JSON.stringify(q))}catch(e){}showQ()};
+function showQ(){const q=loadQ();document.getElementById('queue').textContent=q.length?
+  'Còn '+q.length+' báo cáo chưa gửi được ('+q.map(x=>dm(x.date)).join(', ')+'). Ứng dụng sẽ tự gửi lại khi có mạng.':''}
+async function flush(){
+  const url=getUrl();if(!url)return;let q=loadQ();if(!q.length)return;
+  for(const item of [...q]){try{const r=await post(url,JSON.stringify(item));if(r&&r.ok)q=q.filter(x=>x!==item)}catch(e){break}}
+  saveQ(q);
+}
+document.getElementById('send').addEventListener('click',async()=>{
+  const copied=await copyText(build());
+  const pre=copied?'Đã sao chép báo cáo. ':COPY_FAIL+' ';
+  if(!nz(S.who)){ok.textContent=pre+'Chưa gửi lên Sheet: hãy điền Tên nhân viên ở đầu trang.';document.getElementById('who').focus();return}
+  const url=getUrl();
+  if(!url){ok.textContent=pre+'Chưa gửi lên Sheet: máy này chưa có link kết nối.';openSet();return}
+  const p=payload();ok.textContent=pre+'Đang gửi lên Sheet…';
+  try{const r=await post(url,JSON.stringify(p));
+    if(r&&r.ok){saveQ(loadQ().filter(x=>!(x.date===p.date&&x.staff===p.staff)));
+      const t=new Date();ok.textContent=pre+(r.replaced?'Đã cập nhật':'Đã gửi')+' lên Sheet lúc '+pad(t.getHours())+':'+pad(t.getMinutes())+'.'}
+    else ok.textContent=pre+'Sheet báo lỗi: '+((r&&r.error)||'không rõ')+'. Báo quản lý kiểm tra link kết nối.'}
+  catch(e){const q=loadQ().filter(x=>!(x.date===p.date&&x.staff===p.staff));q.push(p);saveQ(q);
+    ok.textContent=pre+'Chưa gửi được lên Sheet (mất mạng?). Đã lưu lại, ứng dụng sẽ tự gửi khi có mạng.'}
+});
+const setD=document.getElementById('set'),urlI=document.getElementById('url'),urlMsg=document.getElementById('urlmsg');
+function openSet(){urlI.value=getUrl();urlMsg.textContent='';setD.classList.add('on');urlI.focus()}
+document.getElementById('opt').onclick=openSet;
+document.getElementById('close').onclick=()=>setD.classList.remove('on');
+document.getElementById('save').onclick=()=>{const u=urlI.value.trim();
+  if(u&&!URL_RE.test(u)){urlMsg.textContent='Link chưa đúng dạng. Link đúng bắt đầu bằng https://script.google.com/macros/s/ và kết thúc bằng /exec';return}
+  try{localStorage.setItem(UKEY,u)}catch(e){}urlMsg.textContent='Đã lưu.';setTimeout(()=>setD.classList.remove('on'),600);flush()};
+document.getElementById('test').onclick=async()=>{const u=urlI.value.trim();
+  if(!URL_RE.test(u)){urlMsg.textContent='Link chưa đúng dạng.';return}
+  urlMsg.textContent='Đang kiểm tra…';
+  try{const r=APP?await APP.ping(u):await (await fetch(u)).json();urlMsg.textContent=r&&r.ok?'Kết nối tốt. Bấm Lưu.':'Link không phải của BCCV Lino.'}
+  catch(e){urlMsg.textContent='Không kết nối được. Kiểm tra mạng hoặc link.'}};
+window.addEventListener('online',flush);setInterval(flush,5*60*1000);showQ();flush();
+const dlg=document.getElementById('dlg');
+document.getElementById('clear').onclick=()=>dlg.classList.add('on');
+document.getElementById('no').onclick=()=>dlg.classList.remove('on');
+document.getElementById('yes').onclick=()=>{const w=S.who;S=fresh();S.who=w;dlg.classList.remove('on');document.getElementById('newday').textContent='';render()};
+render();
+}
+</script>
+</body>
+</html>
